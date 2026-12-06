@@ -1,95 +1,27 @@
-# This workflow is managed by gh actions-lock.
 # SPDX-License-Identifier: MPL-2.0
-# This workflow is managed by gh actions-lock.
 
 name: Central Estate CI/CD Audit
 
 on:
+  workflow_dispatch:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
 jobs:
+  estate-components:
+    permissions:
+      contents: read
+    uses: hyperpolymath/proven-cicd-and-workflows/.github/workflows/main-estate-audit.yml@f0c2f93a7a5501cba41bed887a514f13f9a7b837
+
   estate-audit:
-    runs-on: ubuntu-latest
+    # Keep the original required check name and fail on any incomplete component.
+    needs: estate-components
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    permissions: {}
     steps:
-      - uses: actions/checkout@v7.0.1
-      
-      - name: Required Files Gate
-        uses: hyperpolymath/cicd-suite/actions/required-files-check@fc64172aa53e85289d5d7d6e15c2435a867cc1c9
-        
-      - name: Code Hygiene Gate
-        uses: hyperpolymath/cicd-suite/actions/code-hygiene-check@fc64172aa53e85289d5d7d6e15c2435a867cc1c9
-        
-      - name: Manifest Validation Gate
-        uses: hyperpolymath/cicd-suite/actions/manifest-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Idris2 ABI Purity Gate
-        uses: hyperpolymath/cicd-suite/actions/idris2-abi-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Zig UnifiedApiAdapter API Gate
-        uses: hyperpolymath/cicd-suite/actions/zig-unified-api-adapter-check@5a10b72e574ef63855fafd4568a4c178657f3294
-        
-      - name: Contractile Validation Gate
-        uses: hyperpolymath/cicd-suite/actions/contractile-validation-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Recipes Set Validation Gate
-        uses: hyperpolymath/cicd-suite/actions/recipes-set-check@2c09abbdedfc8006abc02caa91c0bb9b4bb0e0a2
-        
-      - name: Affirmation Document Gate
-        uses: hyperpolymath/cicd-suite/actions/affirmation-check@fc64172aa53e85289d5d7d6e15c2435a867cc1c9
-        
-      - name: Academic Referencing Gate
-        uses: hyperpolymath/cicd-suite/actions/referencing-check@fc64172aa53e85289d5d7d6e15c2435a867cc1c9
-        
-      - name: Semantic Audit Gate
-        uses: hyperpolymath/cicd-suite/actions/semantic-audit-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: SPDX License Gate
-        uses: hyperpolymath/cicd-suite/actions/spdx-license-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Proof Runner Gate
-        uses: hyperpolymath/cicd-suite/actions/proof-runner-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: PRAT Testing Gate
-        uses: hyperpolymath/cicd-suite/actions/prat-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Panic Attack & Pons Gate
-        uses: hyperpolymath/cicd-suite/actions/custom-tools-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: WWW & Well-Known Compliance Gate
-        uses: hyperpolymath/cicd-suite/actions/www-compliance-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: BoJ Cartridge Validation Gate
-        uses: hyperpolymath/cicd-suite/actions/boj-cartridge-check@fc64172aa53e85289d5d7d6e15c2435a867cc1c9
-        
-      - name: Formatting Validation Gate
-        uses: hyperpolymath/cicd-suite/actions/formatting-check@2c09abbdedfc8006abc02caa91c0bb9b4bb0e0a2
-        
-      - name: Accreditations & Badges Gate
-        uses: hyperpolymath/cicd-suite/actions/badges-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Metrics Extraction Gate
-        uses: hyperpolymath/cicd-suite/actions/metrics-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Linguist & Banned Languages Gate
-        uses: hyperpolymath/cicd-suite/actions/linguist-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Test & Benchmarks Dashboard Gate
-        uses: hyperpolymath/cicd-suite/actions/tests-benches-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Hosting & Site Status Gate
-        uses: hyperpolymath/cicd-suite/actions/hosting-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Git-Sea Analytics Gate
-        uses: hyperpolymath/cicd-suite/actions/gitsea-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Trust & Humans Validation Gate
-        uses: hyperpolymath/cicd-suite/actions/trust-humans-check@11b5ab51a1600b7b798572200094e611ae0654c2
-        
-      - name: Are We UnAPI Gate (Secret Scanning)
-        uses: hyperpolymath/cicd-suite/actions/secrets-check@fc64172aa53e85289d5d7d6e15c2435a867cc1c9
-        
-      - name: Reasonably Good Token Validation Gate
-        uses: hyperpolymath/cicd-suite/actions/vaulted-tokens-check@11b5ab51a1600b7b798572200094e611ae0654c2
+      - env:
+          RESULT: ${{ needs.estate-components.result }}
+        run: test "$RESULT" = success
